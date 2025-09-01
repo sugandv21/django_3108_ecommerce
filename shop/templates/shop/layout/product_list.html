@@ -1,0 +1,44 @@
+{% extends "shop/layout/base.html" %}
+{% block content %}
+<h2 class="mb-4">All Products</h2>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-4">
+    <input type="text" name="query" class="form-control" placeholder="Search products..." value="{{ request.GET.query }}">
+  </div>
+  <div class="col-md-4">
+    <select name="category" class="form-select">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-primary w-100">Filter</button>
+  </div>
+</form>
+
+<div class="row">
+  {% for product in products %}
+    <div class="col-md-3 mb-4">
+      <div class="card shadow-sm">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" class="card-img-top" style="height:180px; object-fit:cover;">
+        {% endif %}
+        <div class="card-body text-center">
+          <h5>{{ product.name }}</h5>
+          <p class="text-success fw-bold">${{ product.price }}</p>
+          {% if product.stock > 0 %}
+            <a href="{% url 'product_detail' product.pk %}" class="btn btn-primary btn-sm">View</a>
+          {% else %}
+            <span class="badge bg-danger">Out of Stock</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>No products found.</p>
+  {% endfor %}
+</div>
+{% endblock %}
